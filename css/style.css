@@ -1669,3 +1669,41 @@ a.social-link, .footer a.social-link {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+/* Footer editorial layout */
+.footer { padding: 40px 0 20px; }
+.footer .footer-grid {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, .75fr) minmax(0, .85fr) minmax(0, 1.35fr);
+  gap: 28px clamp(20px, 3vw, 48px);
+  align-items: start;
+  padding-bottom: 32px;
+}
+.footer .footer-grid > div { min-width: 0; grid-column: auto; }
+.footer .footer-brand { margin: 0 0 12px; padding: 0; color: var(--ink); font-size: 33px; }
+.footer .footer-motto { font-family: var(--serif); font-size: 15px; color: var(--ink); margin: 0 0 8px; line-height: 1.7; }
+.footer .footer-description { margin: 0; line-height: 1.85; word-break: keep-all; }
+.footer .footer-label { display: block; color: var(--muted); margin: 7px 0 13px; font-size: 11px; letter-spacing: .04em; }
+.footer .footer-links { display: grid; gap: 7px; }
+.footer .footer-links a { margin: 0; padding: 2px 0; line-height: 1.6; color: var(--ink); width: fit-content; }
+.footer .footer-email { margin: 0; padding: 2px 0; color: var(--ink); overflow-wrap: anywhere; line-height: 1.65; }
+.footer .footer-response { margin: 7px 0 0; line-height: 1.7; }
+.footer .footer-social-label { margin-top: 18px; margin-bottom: 8px; }
+.footer .footer-socials { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.footer .footer-socials .social-link { margin: 0; padding: 5px 0; color: var(--ink); font-size: 12px; }
+.footer a:hover { color: var(--accent); }
+.footer .footline { padding-top: 15px; }
+@media (max-width: 900px) {
+  .footer .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 24px; }
+  .footer .footer-identity { grid-column: 1 / -1; }
+  .footer .footer-contact { grid-column: 1 / -1; padding-top: 17px; border-top: 1px solid var(--line); }
+}
+@media (max-width: 480px) {
+  .footer { padding-top: 28px; }
+  .footer .footer-grid { gap: 22px 16px; padding-bottom: 24px; }
+  .footer .footer-brand { font-size: 30px; }
+  .footer .footer-links { gap: 3px; }
+  .footer .footer-links a { padding: 7px 0; }
+  .footer .footer-socials .social-link { padding: 8px 0; }
+  .footer .footer-label { margin-top: 0; }
+  .footer .footer-social-label { margin-top: 16px; }
+}
