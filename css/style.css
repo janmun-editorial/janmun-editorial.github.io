@@ -1650,3 +1650,22 @@ html[data-theme="light"] #page-home .front-title { color: var(--brand-oxblood); 
 @media (max-width: 380px) { .brand-mark { width: 62px; height: 32px; } .brand { gap: 6px; } .brand-text small { font-size: 8px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .view { animation: none; } }
 @media print { .brand-mark { object-fit: contain; } }
+
+/* Official SNS links. Threads SVG: Bootstrap Icons (MIT). */
+a.social-link, .footer a.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.social-link svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+.social-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
