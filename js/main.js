@@ -12,11 +12,12 @@
     { id: "about", n: "01", title: "설립의 말", sub: "문학의 바깥을 읽는 이유", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
     { id: "editorial", n: "02", title: "편집 철학", sub: "무엇을 남길 것인가.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
     { id: "ethics", n: "03", title: "창작 윤리", sub: "완벽함이 아니라 정직함.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
-    { id: "members", n: "04", title: "잔문 동인", sub: "서로의 가장 이른 독자이자, 가장 오래 남는 독자로.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" }
+    { id: "members", n: "04", title: "잔문 동인", sub: "서로의 가장 이른 독자이자, 가장 오래 남는 독자로.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
+    { id: "normal-usage", n: "05", title: "정상 용법 외", sub: "시즌 001 《인간은 그럼에도》 · 아홉 편의 소설에서 채집한 아홉 개의 문장.", type: "자체 기획", category: "project", author: "잔문", archivedOn: "2026-12-07" }
   ];
   const pages = ["home", ...articles.map(article => article.id), "books", "submission", "archive", "saved", "news"];
 
-  const archiveCategories = {"all":"전체","founding":"창립 문서","journal":"문예지","author":"작가 기록","editing":"편집 기록","criticism":"문학 비평","publication":"출간 기록","community":"공동체 기록"};
+  const archiveCategories = {"all":"전체","founding":"창립 문서","project":"자체 기획","journal":"문예지","author":"작가 기록","editing":"편집 기록","criticism":"문학 비평","publication":"출간 기록","community":"공동체 기록"};
   let archiveCategory = "all";
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -114,7 +115,7 @@
     }
     const id = requested === "journal" ? "archive" : (requested.startsWith("news/") ? "news" : (pages.includes(requested) ? requested : "home"));
     if (requested === "journal") archiveCategory = "journal";
-    else if (requested === "archive" && state.route !== "archive") archiveCategory = "all";
+    else if (requested === "archive" && state.route !== "archive") { const category = new URLSearchParams(location.search).get("category"); archiveCategory = Object.hasOwn(archiveCategories, category) ? category : "all"; }
     const changed = state.route !== requested;
     state.route = requested;
     pendingSelection = null;
@@ -684,7 +685,7 @@
   });
 
   // Public notices: editable data in news-data.js; no backend required.
-  const newsCategories = {"all":"전체","notice":"공지","members":"동인 모집","submission":"원고 모집","publication":"출간","events":"행사","operations":"운영"};
+  const newsCategories = {"all":"전체","notice":"공지","members":"동인 모집","submission":"원고 모집","publication":"출간","events":"행사","operations":"운영","content":"콘텐츠"};
   const notices = Array.isArray(window.JANMUN_NEWS) ? window.JANMUN_NEWS : [];
   let newsCategory = "all", newsPage = 1;
   const newsPageSize = 10;
@@ -751,7 +752,7 @@
     const body=element("div","notice-detail-copy");
     item.body.forEach(p=>body.append(element("p","",p)));
     const actions=element("div","actions");
-    item.links.forEach(l=>{const link=element("a","outline",l.label+" →");link.href=routeHref(l.href.replace(/^#/, ""));actions.append(link);});
+    item.links.forEach(l=>{const link=element("a","outline",l.label+" →");if (/^https:\/\//.test(l.href)) { link.href=l.href; link.target="_blank"; link.rel="noopener noreferrer"; } else { link.href=routeHref(l.href.replace(/^#/, "")); } actions.append(link);});
     const copy=element("button","outline","공지 링크 복사");copy.type="button";
     copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(new URL(routeHref("news/" + item.id), location.href).href);notify("공지 링크를 복사했어요.");}catch{window.prompt("이 링크를 복사하세요.",new URL(routeHref("news/" + item.id), location.href).href);}});
     actions.append(copy);
