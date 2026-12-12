@@ -110,6 +110,12 @@ function buildPages(source, main, newsSource) {
       }
       return view;
     });
+    // Exclude the analytics loader itself on private/preparation pages.
+    if(id==="saved" || id==="submission") {
+      const marker=/<!-- JANMUN ANALYTICS BEGIN -->[\s\S]*?<!-- JANMUN ANALYTICS END -->/;
+      check(marker.test(page),"Analytics marker missing");
+      page=page.replace(marker,"");
+    }
     // All source-relative URLs, including category queries and cache versions, retain their suffix.
     page=page.replace(/\b(href|src)="\.\/([^"]*)"/g,(_,attr,value)=>`${attr}="${prefix}${value}"`);
     const outside=page.replace(templates,"");

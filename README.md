@@ -51,3 +51,12 @@ GitHub Pages: Settings → Pages → Deploy from a branch → main → /(root).
 - 320 / 360 / 390 / 430 / 768 / 1100px 화면과 가로 모드에서 메뉴, 작품 연재 하단 링크, 검색, 필터, 마지막 콘텐츠와 고정 메뉴 겹침을 확인합니다.
 - 메뉴 열기 후 첫 링크로 포커스 이동, Escape로 닫기 및 버튼 포커스 복원, 화면 크기 변경 시 메뉴 닫힘을 확인합니다.
 - 문예지는 전체 아카이브 분류 및 기존 홈페이지·푸터 링크로 접근합니다. 모바일 하단 메뉴의 주요 경로는 홈·작품 연재·아카이브·나의 서재입니다.
+
+## 방문 통계 (Cloudflare Web Analytics, 초기 비활성)
+- GitHub Pages 호스팅과 DNS는 그대로 둡니다. 공개 페이지의 조회수·방문·경로·유입 호스트·기기 유형·성능을 분석합니다. 개인별 독서 완료, SNS 외부 링크 클릭, UTM 캠페인별 집계는 이 구성에서 제공하지 않습니다.
+- 활성화: Cloudflare 대시보드 Web Analytics → Add a site → hostname `janmun-editorial.github.io` → Manage site에서 JS 설치 스니펫의 공개 site token(32자리 16진수)을 확인합니다. API 토큰이나 계정 비밀번호를 저장하지 않습니다.
+- 운영자는 개인정보 안내 및 수집 범위를 검토한 후 `js/analytics.js`의 `enabled: true`, `siteToken: "공개 사이트 토큰"`을 설정합니다. 토큰이나 활성화 상태 변경 시 index.html의 analytics.js 버전 쿼리를 올립니다.
+- `node scripts/test-analytics.mjs`, `node scripts/build-pages.mjs`, `node scripts/build-pages.mjs --check`를 실행하고 변경 파일을 함께 커밋합니다. 실제 배포 후 브라우저 네트워크의 공개 페이지 beacon 요청 및 Cloudflare 대시보드 수신을 검증합니다.
+- 나의 서재 및 투고 준비 페이지는 생성 시 분석 스크립트 자체를 제외합니다. 로컬·미리보기 호스트, DNT/GPC 신호, 해시 전환·메모 앵커, 비활성/잘못된 토큰에는 외부 스크립트를 불러오지 않습니다. 자체 분석 코드에서 검색어·메모·원고·폼 입력값을 전송하지 않습니다.
+- 중지: `enabled: false`로 변경하고 버전 쿼리 갱신, 빌드 후 배포합니다. Cloudflare 대시보드에서도 해당 사이트의 분석을 비활성화할 수 있습니다.
+- 주간 운영: 완료된 월~일 7일의 방문, 조회수, 인기 경로, 외부 유입 호스트, 모바일 비중을 기록합니다. 미수집 값은 0이 아닌 미수집으로 표기합니다. 방문은 고유 인원과 동일하지 않으며 광고 차단 등으로 누락될 수 있습니다. Search Console·네이버 검색 노출/클릭은 별도로 기록합니다.
