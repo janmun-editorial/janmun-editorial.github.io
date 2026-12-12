@@ -1,0 +1,46 @@
+name: Release verification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'improve/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-verification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build and browser checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Syntax and committed build verification
+        run: |
+          node --check js/main.js
+          node --check js/news-data.js
+          node --check js/analytics.js
+          node scripts/test-analytics.mjs
+          node scripts/build-pages.mjs --check
+          node scripts/build-pages.mjs
+          git diff --exit-code
+          node scripts/test-integration.mjs
+      - name: Install browser test tools (CI only)
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.65.2
+          npx --no-install playwright install --with-deps chromium
+      - name: Chromium smoke tests
+        run: node scripts/test-browser.mjs

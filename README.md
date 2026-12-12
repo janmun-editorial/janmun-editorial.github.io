@@ -71,3 +71,7 @@ GitHub Pages: Settings → Pages → Deploy from a branch → main → /(root).
 - 투고 준비 양식은 초기화 전 비활성화되며, 제출 이벤트는 서버로 전송하지 않고 로컬 파일만 생성합니다. 저장 공간 차단 시 화면 내 변경과 영구 저장을 구분해 알립니다.
 - 분석은 기본 비활성 상태로 유지합니다. 외부 분석 스크립트는 동일 출처의 브라우저 저장소에 접근할 수 있는 기술적 권한이 있으므로, 공개 페이지의 로컬 기록 보호 및 공급자 데이터 처리 범위를 별도 검토하기 전에는 활성화하지 마세요. 알 수 없는 URL 쿼리는 분석 대상에서 제외합니다. 페이지 제외만으로 저장소 격리가 보장되지는 않습니다.
 - 빌드 시 DOM ID 중복, 실제 링크와 라우트 일치, 작품 필수 조작부 및 초기 양식 비활성 상태도 검증합니다. `node scripts/test-integration.mjs`로 통합 회귀 검사를 실행합니다.
+
+## 정식 배포
+- 배포 전 [릴리스 체크리스트](docs/release-20261212.md)를 따릅니다. GitHub Actions의 Release verification이 Node.js 빌드 및 Chromium 브라우저 검사를 실행합니다. CI는 검증 전용이며 main 병합이나 Pages 배포를 수행하지 않습니다.
+- 브라우저 테스트를 로컬에서 실행하려면 Node.js 환경에서 `npm install --no-save --no-package-lock --ignore-scripts playwright@1.65.2`, `npx --no-install playwright install chromium`, `node scripts/test-browser.mjs`를 실행합니다. 홈페이지 자체에는 새 런타임 의존성이 없습니다.
