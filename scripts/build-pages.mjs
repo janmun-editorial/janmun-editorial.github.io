@@ -74,6 +74,32 @@ function buildPages(source, main, newsSource) {
   fill("archive-list",articles.map(a=>`<div class="archive-row"><span class="eyebrow">${esc(a.n)}</span><a href="./${path(a.id)}" data-route-link="${a.id}"><span class="archive-record-meta">${esc(a.type)} · ${esc(a.author)} · 등록 ${esc(a.archivedOn)}</span><h3>${esc(a.title)}</h3><p>${esc(a.sub)}</p></a></div>`).join(""));
   fill("news-pinned",news.filter(a=>a.pinned).map(a=>`<div class="notice-pin"><span class="eyebrow">중요 공지</span>${link("news/"+a.id,a.title,"notice-pin-title")}<p>${esc(a.body[0])}</p><span class="notice-date">${esc(a.date)}</span></div>`).join(""));
   fill("news-list",news.filter(a=>!a.pinned).sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="notice-row"><span class="notice-category">${esc(labels[a.category])}</span>${link("news/"+a.id,a.title,"notice-row-title")}<span class="notice-state">${esc(a.status)}</span><time class="notice-date" datetime="${a.date}">${a.date}</time></div>`).join(""));
+  // Generated reader controls for every registered article; source prose is untouched.
+  for(const a of articles){
+    check(a.contentMode===undefined||a.contentMode==="full"||a.contentMode==="record","Invalid contentMode: "+a.id);
+    const pattern=new RegExp('(<template data-janmun-view="'+a.id+'">)([\\s\\S]*?)(</template>)');
+    check(pattern.test(master),"Missing reader template: "+a.id);
+    master=master.replace(pattern,(_,open,inner,close)=>{
+      const full=a.contentMode==="full";
+      const marker=/<!-- READER PANEL BEGIN -->[\s\S]*?<!-- READER PANEL END -->/;
+      const prose='<div class="prose editorial-copy">';
+      check(inner.includes(prose),"Missing reader prose: "+a.id);
+      // Remove redundant save/share controls from older record templates.
+      inner=inner.replace(new RegExp('<button class="outline" type="button" data-save="'+a.id+'" aria-pressed="false">읽기 목록에 저장</button><button class="outline" type="button" data-share="'+a.id+'">링크 복사</button>'),"");
+      const panel='<!-- READER PANEL BEGIN --><div class="reader-panel" data-reader-panel hidden aria-label="읽기 설정"><div class="reader-panel-head"><span class="eyebrow">'+(full?"본문 읽기":"발행 기록 읽기")+'</span><span>글자 크기 <output data-reader-size>18px</output></span></div><div class="reader-panel-actions"><button type="button" class="outline" data-size="-1" aria-label="글자 크기 줄이기">가−</button><button type="button" class="outline" data-size="1" aria-label="글자 크기 늘리기">가+</button><button type="button" class="outline" data-reader-spacing aria-pressed="false">줄 간격 넓게</button><button type="button" class="outline" data-focus aria-pressed="false">집중 읽기</button><button type="button" class="outline" data-reader-reset>기본 설정</button><button type="button" class="outline" data-save="'+a.id+'" aria-pressed="false">읽기 목록에 저장</button><button type="button" class="outline" data-share="'+a.id+'">링크 복사</button></div><label class="reader-meter">본문 노출 범위 <progress data-reader-progress="'+a.id+'" value="0" max="100">0%</progress></label><p class="muted">스크롤 기준이며 실제 독서 완료를 의미하지 않습니다.</p></div><!-- READER PANEL END -->';
+      if(marker.test(inner)) inner=inner.replace(marker,()=>panel);
+      else inner=inner.replace(prose,()=>panel+prose);
+      const relatedMarker=/<!-- READER RELATED BEGIN -->[\s\S]*?<!-- READER RELATED END -->/;
+      if(!full){
+        const group=articles.filter(x=>x.category===a.category), idx=group.findIndex(x=>x.id===a.id);
+        const prev=group[idx-1],next=group[idx+1];
+        const related='<!-- READER RELATED BEGIN --><nav class="reader-related" aria-label="다른 발행 기록"><span class="eyebrow">다른 발행 기록</span><div class="actions">'+(prev?link(prev.id,"← "+prev.title,"outline"):"")+(next?link(next.id,next.title+" →","outline"):"")+link("season-001","시즌 목차 ↗","outline")+link("archive","전체 아카이브 ↗","outline")+'</div></nav><!-- READER RELATED END -->';
+        if(relatedMarker.test(inner))inner=inner.replace(relatedMarker,()=>related);
+        else {check(inner.includes('<div class="article-end">'),"Missing article end: "+a.id);inner=inner.replace('<div class="article-end">',()=>related+'<div class="article-end">');}
+      }else inner=inner.replace(relatedMarker,"");
+      return open+inner+close;
+    });
+  }
   const templates=/<template data-janmun-view="([a-z0-9-]+)">([\s\S]*?)<\/template>/g;
   const views=[...master.matchAll(/<section class="view shell(?: reading)?" id="page-([a-z0-9-]+)"(?: hidden)?>/g)].map(m=>m[1]);
   unique(views,"view ID");
