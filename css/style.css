@@ -1793,3 +1793,9 @@ a.social-link, .footer a.social-link {
 }
 @media screen and (max-width:480px){.reader-panel-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}.reader-panel-actions button{justify-content:center;padding-inline:8px;}.reader-related .actions{display:grid;grid-template-columns:minmax(0,1fr);}}
 @media print{#main .reading .reader-panel,#main .reading .reader-related,#main .reading .editorial-spread > .actions{display:none!important;}}
+
+/* Integration audit: safe local draft form and focus mode. */
+.draft-fields{border:0;min-width:0;padding:0;margin:0;}
+.draft-fields legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.draft-fields:disabled{opacity:.65;}
+@media screen{.focus-mode #main .reading .reader-panel,.focus-mode #main .reading .annotation-area,.focus-mode #main .reading .reader-end-controls{display:none;}}

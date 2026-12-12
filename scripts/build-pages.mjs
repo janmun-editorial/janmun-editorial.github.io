@@ -15,6 +15,7 @@ function buildPages(source, main, newsSource) {
   };
   const articles = readArray(main, /const articles\s*=\s*(\[[\s\S]*?\])\s*;/, "article catalogue");
   const news = readArray(newsSource, /window\.JANMUN_NEWS\s*=\s*(\[[\s\S]*?\])\s*;/, "news catalogue");
+  const archiveLabels = JSON.parse(main.match(/const archiveCategories\s*=\s*(\{[^\n]*\})\s*;/)?.[1] || "{}");
   const labels = JSON.parse(main.match(/const newsCategories\s*=\s*(\{[^\n]*\})\s*;/)?.[1] || "{}");
   const meta = {
     home:["잔문 殘文 | 독립 문학 편집실","문학의 바깥을 읽는다. 읽히지 않던 문학을, 오래 남을 책으로. 독립 문학 편집실 잔문."],
@@ -29,7 +30,7 @@ function buildPages(source, main, newsSource) {
     "season-001":["인간은 그럼에도 | SEASON 001 | 잔문 殘文","소설 6편과 산문·에세이 3편으로 구성한 잔문의 첫 작품 연재 시즌."],
     saved:["나의 서재 | 잔문 殘文","브라우저에 저장된 읽기 목록, 문장 수집과 독서 메모를 확인하는 개인 공간."]
   };
-  const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  const slug = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
   const date = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0,10)===v;
   const unique = (arr, name) => check(new Set(arr).size===arr.length,"Duplicate "+name);
   unique(articles.map(a=>a.id),"article ID");
@@ -37,7 +38,8 @@ function buildPages(source, main, newsSource) {
   unique(news.map(a=>a.id),"news ID");
   for (const a of articles) {
     check(slug.test(a.id) && ["n","title","sub","type","category","author"].every(k=>typeof a[k]==="string"&&a[k].trim()) && date(a.archivedOn) && (a.publishedOn === undefined || date(a.publishedOn)),"Invalid article: "+a.id);
-    check(!["home","books","submission","archive","news","saved","journal","season-001"].includes(a.id),"Reserved article ID: "+a.id);
+    check(!["home","books","submission","archive","news","saved","journal","season-001","constructor","prototype"].includes(a.id),"Reserved article ID: "+a.id);
+    check(Object.hasOwn(archiveLabels,a.category)&&a.category!=="all","Unknown article category: "+a.id);
     if (!Object.hasOwn(meta,a.id)) meta[a.id]=[a.title+" | 잔문 殘文",a.sub];
   }
   const seasonArticles=articles.filter(a=>a.season001Order!==undefined);
@@ -84,6 +86,7 @@ function buildPages(source, main, newsSource) {
       const marker=/<!-- READER PANEL BEGIN -->[\s\S]*?<!-- READER PANEL END -->/;
       const prose='<div class="prose editorial-copy">';
       check(inner.includes(prose),"Missing reader prose: "+a.id);
+      for(const attr of ["reading-time","reading-status","read","collect","note-open","note-editor","note-text","note-save","note-close"])check(inner.includes(`data-${attr}="${a.id}"`),"Missing reader control "+attr+": "+a.id);
       // Remove redundant save/share controls from older record templates.
       inner=inner.replace(new RegExp('<button class="outline" type="button" data-save="'+a.id+'" aria-pressed="false">읽기 목록에 저장</button><button class="outline" type="button" data-share="'+a.id+'">링크 복사</button>'),"");
       const panel='<!-- READER PANEL BEGIN --><div class="reader-panel" data-reader-panel hidden aria-label="읽기 설정"><div class="reader-panel-head"><span class="eyebrow">'+(full?"본문 읽기":"발행 기록 읽기")+'</span><span>글자 크기 <output data-reader-size>18px</output></span></div><div class="reader-panel-actions"><button type="button" class="outline" data-size="-1" aria-label="글자 크기 줄이기">가−</button><button type="button" class="outline" data-size="1" aria-label="글자 크기 늘리기">가+</button><button type="button" class="outline" data-reader-spacing aria-pressed="false">줄 간격 넓게</button><button type="button" class="outline" data-focus aria-pressed="false">집중 읽기</button><button type="button" class="outline" data-reader-reset>기본 설정</button><button type="button" class="outline" data-save="'+a.id+'" aria-pressed="false">읽기 목록에 저장</button><button type="button" class="outline" data-share="'+a.id+'">링크 복사</button></div><label class="reader-meter">본문 노출 범위 <progress data-reader-progress="'+a.id+'" value="0" max="100">0%</progress></label><p class="muted">스크롤 기준이며 실제 독서 완료를 의미하지 않습니다.</p></div><!-- READER PANEL END -->';
@@ -109,7 +112,17 @@ function buildPages(source, main, newsSource) {
   check(templateIds.length===views.length-1&&templateIds.every(id=>id!=="home"&&views.includes(id)),"Template/view mismatch");
   const homePattern=/(<section class="view shell" id="page-home">[\s\S]*?<\/section>)(?=\s*<template data-janmun-view=)/;
   check(homePattern.test(master),"Home view boundary missing");
-  for(const m of master.matchAll(/data-route-link="([^"]+)"/g)) check(valid.has(m[1]),"Unknown page route: "+m[1]);
+  const ids=[...master.matchAll(/\s+id="([^"]+)"/g)].map(m=>m[1]);
+  unique(ids,"DOM ID");
+  for(const m of master.matchAll(/<a\b[^>]*data-route-link="([^"]+)"[^>]*>/g)){
+    check(valid.has(m[1]),"Unknown page route: "+m[1]);
+    const href=m[0].match(/\bhref="([^"]+)"/)?.[1];
+    check(href==="./"+path(m[1]),"Route/link mismatch: "+m[1]+" "+href);
+  }
+  for(const m of master.matchAll(templates)){
+    check(m[2].includes('id="page-'+m[1]+'" hidden>'),"Template/section mismatch: "+m[1]);
+  }
+  check(master.includes('id="draft-fields" disabled'),"Draft form must be disabled until initialized");
   for(const a of news) for(const l of a.links) newsLink(l);
   const files={};
   for (const route of routes) {
@@ -182,7 +195,7 @@ const again=buildPages(files["index.html"],read("js/main.js"),read("js/news-data
 if(JSON.stringify(files)!==JSON.stringify(again))throw new Error("Build is not idempotent");
 const stale=Object.entries(files).filter(([p,c])=>!existsSync(resolve(root,p))||read(p)!==c);
 if(args.includes("--check")){
-  if(stale.length){console.error("Out of date:\\n"+stale.map(([p])=>p).join("\\n"));process.exitCode=1;}
+  if(stale.length){console.error("Out of date:\n"+stale.map(([p])=>p).join("\n"));process.exitCode=1;}
   else console.log("Verified "+Object.keys(files).length+" generated files.");
 }else{
   for(const [p,c] of stale){const dest=resolve(root,p);mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,c,"utf8");}

@@ -11,6 +11,8 @@
   if (location.protocol !== "https:" || location.hostname !== "janmun-editorial.github.io") return;
   if (nav.globalPrivacyControl === true || [nav.doNotTrack, window.doNotTrack, nav.msDoNotTrack].some(v => v === "1" || v === "yes")) return;
   if (location.hash && location.hash !== "#main") return;
+  // Query parameters can carry sensitive text. Count only clean URLs or known archive filters.
+  if (location.search && !/^\?category=(?:project|journal)$/.test(location.search)) return;
   const route = document.documentElement.dataset.startRoute;
   if (!route || route === "saved" || route === "submission") return;
   const path = location.pathname.replace(/index\.html$/, "").replace(/\/$/, "") || "/";

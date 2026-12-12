@@ -5,10 +5,10 @@ function runTests(source, run) {
   if(!fixture.test(source))throw Error("Configuration fixture missing");
   const disabled=source.replace(fixture,'const config = Object.freeze({enabled: false, siteToken: ""});');
   const active=source.replace(fixture,'const config = Object.freeze({enabled: true, siteToken: "0123456789abcdef0123456789abcdef"});');
-  const test=(name,{code=active,route="home",pathname="/",protocol="https:",hostname="janmun-editorial.github.io",hash="",navigator={},duplicate=false}={},expected=0)=>{
+  const test=(name,{code=active,route="home",pathname="/",protocol="https:",hostname="janmun-editorial.github.io",hash="",search="",navigator={},duplicate=false}={},expected=0)=>{
     const added=[];
     const document={documentElement:{dataset:{startRoute:route}},querySelector:()=>duplicate?{}:null,createElement:()=>({setAttribute(k,v){this[k]=v}}),head:{appendChild(s){added.push(s)}}};
-    const window={location:{protocol,hostname,pathname,hash},navigator};
+    const window={location:{protocol,hostname,pathname,hash,search},navigator};
     run(code,{window,document});
     if(added.length!==expected)throw Error(name+": unexpected beacon count "+added.length);
     if(expected){
@@ -34,7 +34,9 @@ function runTests(source, run) {
     test("legacy redirect",{hash:"#saved"}),
     test("private note anchor",{route:"midok",pathname:"/midok/",hash:"#note"}),
     test("path mismatch",{route:"home",pathname:"/saved/"}),
-    test("duplicate beacon",{duplicate:true})
+    test("duplicate beacon",{duplicate:true}),
+    test("unknown query",{search:"?note=private"}),
+    test("archive filter",{route:"archive",pathname:"/archive/",search:"?category=project"},1)
   ];
 }
 const source=readFileSync(new URL("../js/analytics.js",import.meta.url),"utf8");
