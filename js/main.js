@@ -144,11 +144,18 @@
     write("size", state.size);
   }
 
-  function closeNav() {
-    nav.classList.remove("open");
-    mobile.setAttribute("aria-expanded", "false");
-    mobile.setAttribute("aria-label", "메뉴 열기");
+  const compactNav = window.matchMedia("(max-width: 1100px)");
+  function setNav(open, restoreFocus = false) {
+    const wasOpen = nav.classList.contains("open");
+    nav.classList.toggle("open", open);
+    mobile.setAttribute("aria-expanded", String(open));
+    mobile.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+    if (open) nav.querySelector("a")?.focus({preventScroll:true});
+    else if (wasOpen && restoreFocus && compactNav.matches) mobile.focus({preventScroll:true});
   }
+  function closeNav(restoreFocus = false) { setNav(false, restoreFocus); }
+  compactNav.addEventListener("change", () => closeNav());
+
 
   function setFocus(on, restoreFocus = true) {
     state.focus = on;
@@ -187,7 +194,7 @@
     $$(".view").forEach(view => { view.hidden = view.id !== "page-" + id; });
     $$(".nav a, .mobile-dock a").forEach(link => {
       const target = link.dataset.routeLink;
-      const active = target === id && !(requested === "journal" && link.closest(".mobile-dock"));
+      const active = target === id;
       if (active || (requested === "journal" && target === "journal")) {
         link.setAttribute("aria-current", "page");
       } else {
@@ -391,6 +398,7 @@
 
   function openSearch() {
     if (dialog.open) return;
+    closeNav();
     dialog.showModal();
     $("#search-query").focus();
     search();
@@ -434,11 +442,7 @@
     applyTheme();
   });
 
-  mobile.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    mobile.setAttribute("aria-expanded", String(open));
-    mobile.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
-  });
+  mobile.addEventListener("click", () => setNav(!nav.classList.contains("open"), true));
 
   nav.addEventListener("click", event => {
     if (event.target.closest("a")) closeNav();
@@ -457,7 +461,7 @@
     archiveCategory = button.dataset.archiveCategory;
     $$(".nav a, .mobile-dock a").forEach(link => {
       const target = link.dataset.routeLink;
-      const active = (target === "archive" && !(archiveCategory === "journal" && link.closest(".mobile-dock"))) || (target === "journal" && archiveCategory === "journal");
+      const active = target === "archive" || (target === "journal" && archiveCategory === "journal");
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
@@ -495,7 +499,7 @@
 
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
-      closeNav();
+      if (nav.classList.contains("open")) { event.preventDefault(); closeNav(true); return; }
       if (state.focus && !dialog.open) setFocus(false);
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {

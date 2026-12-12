@@ -1723,3 +1723,47 @@ a.social-link, .footer a.social-link {
 .season-number{align-self:start;color:var(--accent);font:500 15px/1.8 var(--sans);font-variant-numeric:tabular-nums;}
 .season-item h3{margin:5px 0;font:500 clamp(20px,3vw,28px)/1.45 var(--serif);word-break:keep-all;overflow-wrap:anywhere;}.season-item p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.7;overflow-wrap:anywhere;}.season-item>.muted{font-size:12px;}.season-title-link{text-decoration:underline;text-underline-offset:4px;}
 @media(max-width:600px){.season-item{grid-template-columns:32px minmax(0,1fr);gap:6px 12px;}.season-item>:last-child{grid-column:2;justify-self:start;}.season-kicker{font-size:11px;}.season-hero{gap:24px;}}
+
+/* 2026-12-12: compact navigation and mobile interaction refinements */
+.nav .nav-mobile-only{display:none}
+@media screen and (max-width:1100px){
+  .nav.open .nav-mobile-only{display:flex}
+  .nav.open{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px - env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+  .nav a{white-space:normal;overflow-wrap:anywhere}
+}
+@media screen and (max-width:800px){
+  :root{--dock-space:calc(64px + env(safe-area-inset-bottom,0px))}
+  html{scroll-padding-top:80px;scroll-padding-bottom:var(--dock-space)}
+  body{padding-bottom:var(--dock-space)}
+  .mast-in{gap:8px}
+  .mast-in .brand{min-width:0;flex-shrink:1}
+  .mast-in .brand-mark{flex-shrink:0}
+  .mast-in .header-library{display:none}
+  .tools .iconbtn{width:44px;height:44px;flex:0 0 44px}
+  .nav.open{max-height:calc(100vh - 144px);max-height:calc(100dvh - 144px - env(safe-area-inset-bottom,0px));grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:max(var(--gutter),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+  .mobile-dock{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  .mobile-dock a{min-height:63px;font-size:11px;line-height:1.4;gap:4px;text-align:center;padding:4px 2px}
+  .mobile-dock a[aria-current="page"]{box-shadow:inset 0 2px var(--accent)}
+  .toast{bottom:calc(var(--dock-space) + 12px)}
+  body.focus-mode{padding-bottom:0}
+  .focus-mode .toast{bottom:max(12px,env(safe-area-inset-bottom,0px))}
+  #main .actions .outline,#main .actions .primary,#main .actions button,.reader-end-controls button,#main .archive-row button,.notice-pagination button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  #page-archive .archive-categories button,#page-news .notice-categories button,#page-submission .faq-filters button,.library-tabs button{min-height:44px}
+  #page-archive .archive-search > *,#page-news .notice-search > *,#main input:not([type=checkbox]):not([type=radio]),#main textarea,#main select,.dialog-search{font-size:16px;min-height:44px;max-width:100%;min-width:0}
+  dialog{max-width:calc(100% - 24px);max-height:calc(100dvh - 32px);padding:16px;overscroll-behavior:contain}
+  .dialog-head{gap:8px}
+  .dialog-head h2{overflow-wrap:anywhere;min-width:0}
+  .dialog-head .iconbtn{flex:0 0 44px}
+  .section-top,.archive-results-head{flex-wrap:wrap}
+  .section-top .textlink,.season-item .textlink,.front-actions .textlink{display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .season-item .textlink{justify-self:start}
+  .footer .footer-links a,.footer .footer-socials .social-link{display:inline-flex;align-items:center;min-height:44px}
+}
+@media screen and (max-width:380px){
+  .mast-in .brand-text small{letter-spacing:.04em;white-space:normal}
+  .mast-in .brand-text{overflow-wrap:anywhere}
+  #page-archive .archive-search,#page-news .notice-search{grid-template-columns:minmax(0,1fr)}
+  #page-archive .archive-search input{grid-column:auto}
+  #main .janmun-recent-copy .actions,#main .janmun-season .actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  #main .janmun-recent-copy .actions a,#main .janmun-season .actions a{width:100%;justify-content:center}
+}

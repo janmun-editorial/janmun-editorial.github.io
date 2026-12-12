@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#f1e7d9">
     <link rel="icon" type="image/svg+xml" href="../../assets/janmun-mark.svg">
-    <link rel="stylesheet" href="../../css/style.css?v=1.0.6">
+    <link rel="stylesheet" href="../../css/style.css?v=1.0.7">
     <script src="../../js/news-data.js?v=1.0.1" defer></script>
-    <script src="../../js/main.js?v=1.1.5" defer></script>
+    <script src="../../js/main.js?v=1.1.6" defer></script>
     <meta name="google-site-verification" content="ceFzFZXTdEXr3fc17ADVwWfhwjAf6V01MK4ZgC2OhcU" />
     <meta name="naver-site-verification" content="d09aea4c3c25c651df9bea533674de1b6e65d253" />
     <!-- JANMUN SEO BEGIN -->
@@ -55,12 +55,13 @@
           <a href="../../submission/" data-route-link="submission">투고</a>
           <a href="../../archive/" data-route-link="archive">아카이브</a>
           <a href="../../news/" data-route-link="news">소식</a>
+          <a class="nav-mobile-only" href="../../season-001/" data-route-link="season-001">작품 연재</a>
         </nav>
         <div class="tools">
-          <button class="iconbtn" id="search-open" aria-label="글 검색" title="글 검색"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg></button>
-          <a class="iconbtn" href="../../saved/" data-route-link="saved" aria-label="나의 서재" title="나의 서재"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></a>
+          <button class="iconbtn" id="search-open" type="button" aria-haspopup="dialog" aria-controls="search-dialog" aria-label="글 검색" title="글 검색"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+          <a class="iconbtn header-library" href="../../saved/" data-route-link="saved" aria-label="나의 서재" title="나의 서재"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></a>
           <button class="iconbtn" id="theme" aria-label="화면 테마 전환" aria-pressed="false" title="어두운 화면"><svg viewBox="0 0 24 24"><path d="M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z"/></svg></button>
-          <button class="iconbtn mobile" id="mobile" aria-label="메뉴 열기" aria-controls="navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+          <button class="iconbtn mobile" id="mobile" type="button" aria-label="메뉴 열기" aria-controls="navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
         </div>
       </div>
     </header>
@@ -678,7 +679,7 @@
     </footer>
     <nav class="mobile-dock" aria-label="모바일 빠른 탐색">
       <a href="../../" data-route-link="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3z"/></svg><span>홈</span></a>
-      <a href="../../archive/?category=journal" data-route-link="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a4 4 0 0 1 1 2 4 4 0 0 1 1-2h7v15h-7l-1 2-1-2H4zM12 6v15"/></svg><span>문예지</span></a>
+      <a href="../../season-001/" data-route-link="season-001"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a4 4 0 0 1 1 2 4 4 0 0 1 1-2h7v15h-7l-1 2-1-2H4zM12 6v15"/></svg><span>작품 연재</span></a>
       <a href="../../archive/" data-route-link="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v4H4zM6 8v12h12V8M10 12h4"/></svg><span>아카이브</span></a>
       <a href="../../saved/" data-route-link="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>나의 서재</span></a>
     </nav>
