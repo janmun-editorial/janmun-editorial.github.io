@@ -10,9 +10,8 @@ function buildPages(source, main, newsSource) {
   const readArray = (input, re, name) => {
     const match = input.match(re);
     check(match, "Missing " + name);
-    // The browser catalogue uses simple object literals with double-quoted string values.
-    // Parse as data, without evaluating browser code; unsupported syntax fails closed.
-    return JSON.parse(match[1].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g,'$1"$2":'));
+    // Both catalogues are JSON-compatible arrays; never evaluate browser code.
+    return JSON.parse(match[1]);
   };
   const articles = readArray(main, /const articles\s*=\s*(\[[\s\S]*?\])\s*;/, "article catalogue");
   const news = readArray(newsSource, /window\.JANMUN_NEWS\s*=\s*(\[[\s\S]*?\])\s*;/, "news catalogue");
@@ -36,7 +35,7 @@ function buildPages(source, main, newsSource) {
   unique(articles.map(a=>a.n),"archive number");
   unique(news.map(a=>a.id),"news ID");
   for (const a of articles) {
-    check(slug.test(a.id) && ["n","title","sub","type","category","author"].every(k=>typeof a[k]==="string"&&a[k].trim()) && date(a.archivedOn),"Invalid article: "+a.id);
+    check(slug.test(a.id) && ["n","title","sub","type","category","author"].every(k=>typeof a[k]==="string"&&a[k].trim()) && date(a.archivedOn) && (a.publishedOn === undefined || date(a.publishedOn)),"Invalid article: "+a.id);
     check(!["home","books","submission","archive","news","saved","journal"].includes(a.id),"Reserved article ID: "+a.id);
     if (!Object.hasOwn(meta,a.id)) meta[a.id]=[a.title+" | 잔문 殘文",a.sub];
   }
@@ -80,7 +79,7 @@ function buildPages(source, main, newsSource) {
     const id=detail?"news":route, prefix=route==="home"?"./":detail?"../../":"../", url=base+path(route);
     const article=articles.find(a=>a.id===id);
     const [title,desc]=detail?[detail.title+" | 잔문 殘文",detail.body[0].slice(0,155)]:meta[id];
-    const published=detail?.date || (article?.category==="project"?article.archivedOn:null);
+    const published=detail?.date || (article?.publishedOn || null);
     const graph=route==="home"?{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":base+"#organization",name:"잔문 殘文",alternateName:"JANMUN",url:base,logo:base+"assets/janmun-mark.svg",description:"독립 문학 편집실"},{"@type":"WebSite","@id":base+"#website",name:"잔문 殘文",url:base,inLanguage:"ko",publisher:{"@id":base+"#organization"}}]}:{"@context":"https://schema.org","@type":"WebPage",name:title,description:desc,url,inLanguage:"ko",isPartOf:{"@id":base+"#website"},...(published?{datePublished:published}:{})};
     const image=base+"assets/share.png";
     const tags=["<!-- JANMUN SEO BEGIN -->",`<title>${esc(title)}</title>`,`<meta name="description" content="${esc(desc)}">`,`<link rel="canonical" href="${url}">`,`<meta name="robots" content="${route==="saved"?"noindex, follow":"index, follow"}">`,`<meta property="og:type" content="${detail?"article":"website"}">`,`<meta property="og:site_name" content="잔문 殘文">`,`<meta property="og:locale" content="ko_KR">`,`<meta property="og:title" content="${esc(title)}">`,`<meta property="og:description" content="${esc(desc)}">`,`<meta property="og:url" content="${url}">`,`<meta property="og:image" content="${image}">`,`<meta property="og:image:width" content="1200">`,`<meta property="og:image:height" content="630">`,`<meta property="og:image:alt" content="잔문 편집실 로고">`,`<meta name="twitter:card" content="summary_large_image">`,`<meta name="twitter:title" content="${esc(title)}">`,`<meta name="twitter:description" content="${esc(desc)}">`,`<meta name="twitter:image" content="${image}">`,...(detail?[`<meta property="article:published_time" content="${detail.date}">`]:[]),`<script type="application/ld+json">${JSON.stringify(graph).replace(/</g,"\\u003c")}</script>`,"<!-- JANMUN SEO END -->"];
@@ -110,7 +109,7 @@ function buildPages(source, main, newsSource) {
     files[filename]=page;
   }
   files["sitemap.xml"]='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+routes.filter(r=>r!=="saved").map(r=>`  <url><loc>${esc(base+path(r))}</loc></url>`).join("\n")+"\n</urlset>\n";
-  // Check every site-relative href/src before writing. Non-page assets are checked by the CLI.
+  // Check every site-relative page link before writing.
   for(const [filename,html] of Object.entries(files)) {
     if(!filename.endsWith(".html"))continue;
     for(const match of html.matchAll(/\b(?:href|src)="((?:\.\.?\/)[^"]*)"/g)) {
@@ -127,6 +126,14 @@ const read=p=>readFileSync(resolve(root,p),"utf8");
 const args=process.argv.slice(2);
 if(args.some(a=>a!=="--check")||args.length>1)throw new Error("Usage: node scripts/build-pages.mjs [--check]");
 const files=buildPages(read("index.html"),read("js/main.js"),read("js/news-data.js"));
+for(const [p,html] of Object.entries(files)){
+  if(!p.endsWith(".html"))continue;
+  for(const m of html.matchAll(/\b(?:href|src)="((?:\.\.?\/)[^"]*)"/g)){
+    const raw=m[1].split(/[?#]/)[0];
+    if(raw.endsWith("/")||raw==="."||raw==="..")continue;
+    if(!existsSync(resolve(root,dirname(p),raw)))throw new Error("Missing local asset: "+p+" "+raw);
+  }
+}
 const again=buildPages(files["index.html"],read("js/main.js"),read("js/news-data.js"));
 if(JSON.stringify(files)!==JSON.stringify(again))throw new Error("Build is not idempotent");
 const stale=Object.entries(files).filter(([p,c])=>!existsSync(resolve(root,p))||read(p)!==c);
