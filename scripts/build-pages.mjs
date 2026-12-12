@@ -26,6 +26,7 @@ function buildPages(source, main, newsSource) {
     submission:["투고 안내 | 잔문 殘文","총서·문예지·SNS 투고 기준, AI 활용과 권리 안내. 현재 외부 원고 접수 전."],
     archive:["문학 아카이브 | 잔문 殘文","창립 문서, 문예지, 작가 기록, 편집 기록, 문학 비평과 출간 기록을 모으는 문학 아카이브."],
     news:["소식·공식 공지 | 잔문 殘文","잔문의 창립 준비, 동인 및 원고 모집, 출간, 행사와 운영에 관한 공식 안내."],
+    "season-001":["인간은 그럼에도 | SEASON 001 | 잔문 殘文","소설 6편과 산문·에세이 3편으로 구성한 잔문의 첫 작품 연재 시즌."],
     saved:["나의 서재 | 잔문 殘文","브라우저에 저장된 읽기 목록, 문장 수집과 독서 메모를 확인하는 개인 공간."]
   };
   const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -36,9 +37,12 @@ function buildPages(source, main, newsSource) {
   unique(news.map(a=>a.id),"news ID");
   for (const a of articles) {
     check(slug.test(a.id) && ["n","title","sub","type","category","author"].every(k=>typeof a[k]==="string"&&a[k].trim()) && date(a.archivedOn) && (a.publishedOn === undefined || date(a.publishedOn)),"Invalid article: "+a.id);
-    check(!["home","books","submission","archive","news","saved","journal"].includes(a.id),"Reserved article ID: "+a.id);
+    check(!["home","books","submission","archive","news","saved","journal","season-001"].includes(a.id),"Reserved article ID: "+a.id);
     if (!Object.hasOwn(meta,a.id)) meta[a.id]=[a.title+" | 잔문 殘文",a.sub];
   }
+  const seasonArticles=articles.filter(a=>a.season001Order!==undefined);
+  unique(seasonArticles.map(a=>a.season001Order),"season 001 order");
+  for(const a of seasonArticles)check(Number.isInteger(a.season001Order)&&a.season001Order>=1&&a.season001Order<=9&&a.category==="project"&&date(a.publishedOn),"Invalid season article: "+a.id);
   for (const a of news) {
     check(slug.test(a.id) && typeof a.title==="string" && a.title.trim() && typeof a.status==="string" && typeof a.pinned==="boolean" && Object.hasOwn(labels,a.category) && a.category!=="all" && date(a.date) && (a.updated===null || (date(a.updated)&&a.updated>=a.date)) && Array.isArray(a.body)&&a.body.length&&a.body.every(p=>typeof p==="string") && Array.isArray(a.links),"Invalid news: "+a.id);
   }
@@ -59,6 +63,14 @@ function buildPages(source, main, newsSource) {
     check(master.split(begin).length===2 && master.split(end).length===2,"Missing or duplicate static marker: "+id);
     master=master.replace(new RegExp(begin+"[\\s\\S]*?"+end),()=>begin+content+end);
   };
+  const seasonCount=seasonArticles.length;
+  fill("season-home",`홈페이지 수록 ${seasonCount} / 9편`);
+  fill("season-progress",`<span>홈페이지 수록 <strong>${seasonCount} / 9편</strong></span><progress value="${seasonCount}" max="9" aria-label="홈페이지 수록 작품 수">${seasonCount}/9</progress>`);
+  fill("season-list",Array.from({length:9},(_,i)=>{
+    const order=i+1, num=String(order).padStart(3,"0"), a=seasonArticles.find(x=>x.season001Order===order);
+    if(a)return `<li class="season-item"><span class="season-number">${num}</span><div><span class="eyebrow">발행 기록 · ${esc(a.publishedOn)}</span><h3>${link(a.id,a.title,"season-title-link")}</h3><p>${esc(a.sub)}</p></div>${link(a.id,"발행 기록 ↗","textlink")}</li>`;
+    return `<li class="season-item"><span class="season-number">${num}</span><div><span class="eyebrow">${order===1?"FICTION · 첫 작품":"후속 작품"}</span><h3>${order===1?"남의 집":"작품 기록 준비 중"}</h3><p>홈페이지 발행 기록 미등록</p></div><span class="muted">등록 전</span></li>`;
+  }).join(""));
   fill("archive-list",articles.map(a=>`<div class="archive-row"><span class="eyebrow">${esc(a.n)}</span><a href="./${path(a.id)}" data-route-link="${a.id}"><span class="archive-record-meta">${esc(a.type)} · ${esc(a.author)} · 등록 ${esc(a.archivedOn)}</span><h3>${esc(a.title)}</h3><p>${esc(a.sub)}</p></a></div>`).join(""));
   fill("news-pinned",news.filter(a=>a.pinned).map(a=>`<div class="notice-pin"><span class="eyebrow">중요 공지</span>${link("news/"+a.id,a.title,"notice-pin-title")}<p>${esc(a.body[0])}</p><span class="notice-date">${esc(a.date)}</span></div>`).join(""));
   fill("news-list",news.filter(a=>!a.pinned).sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="notice-row"><span class="notice-category">${esc(labels[a.category])}</span>${link("news/"+a.id,a.title,"notice-row-title")}<span class="notice-state">${esc(a.status)}</span><time class="notice-date" datetime="${a.date}">${a.date}</time></div>`).join(""));

@@ -41,3 +41,8 @@ GitHub Pages: Settings → Pages → Deploy from a branch → main → /(root).
 - 기존 해시 주소는 새 URL로 연결됩니다. 나의 서재는 noindex 및 사이트맵 제외입니다.
 - 호스트 루트의 robots.txt에서 새 사이트맵을 안내합니다. 검색엔진 소유권 인증은 새 주소 기준으로 별도 진행합니다.
 - 검색엔진 인증용 meta 태그는 SEO BEGIN/END 밖 head에 두면 재생성 시 유지됩니다.
+
+## SEASON 001 — 인간은 그럼에도
+- 전용 경로: /season-001/ (홈, 아카이브, 푸터).
+- 실제 공개 및 권리 확인 후 기존 작품 추가 절차를 수행하고 articles 항목에 `"season001Order": 1` (1~9의 고유 정수), 실제 `publishedOn`, `category: "project"`를 지정합니다.
+- 빌드가 시즌 목차·홈페이지 수록 수·아카이브·사이트맵을 함께 갱신합니다. 등록되지 않은 작품은 링크 없는 자리로 남습니다. 미공개 원고·미확정 제목·비공개 일정은 공개 저장소에 올리지 않습니다.

@@ -72,7 +72,7 @@
       "publishedOn": "2026-12-10"
     }
   ];
-  const pages = ["home", ...articles.map(article => article.id), "books", "submission", "archive", "saved", "news"];
+  const pages = ["home", ...articles.map(article => article.id), "books", "submission", "archive", "saved", "news", "season-001"];
 
   const archiveCategories = {"all":"전체","founding":"창립 문서","project":"자체 기획","journal":"문예지","author":"작가 기록","editing":"편집 기록","criticism":"문학 비평","publication":"출간 기록","community":"공동체 기록"};
   let archiveCategory = "all";
