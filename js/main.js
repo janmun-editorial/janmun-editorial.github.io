@@ -5,18 +5,91 @@
   const startRoute = document.documentElement.dataset.startRoute || "home";
   const siteRoot = document.documentElement.dataset.siteRoot || "./";
   const routeHref = id => siteRoot + (id === "home" ? "" : id === "journal" ? "archive/" : id + "/") + (location.protocol === "file:" ? "index.html" : "") + (id === "journal" ? "?category=journal" : "");
-  document.querySelectorAll("a[data-route-link]").forEach(link => { if (location.protocol === "file:") link.href = routeHref(link.dataset.routeLink); });
+  if (location.protocol === "file:") {
+    document.querySelectorAll('a[href]').forEach(link => {
+      const href = link.getAttribute("href");
+      if (/^\.\.?\//.test(href)) {
+        const url = new URL(href, location.href);
+        if (url.protocol === "file:" && url.pathname.endsWith("/")) {
+          url.pathname += "index.html";
+          link.href = url.href;
+        }
+      }
+    });
+  }
 
   // 01. Article catalogue and local preferences
   const articles = [
-    { id: "about", n: "01", title: "설립의 말", sub: "문학의 바깥을 읽는 이유", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
-    { id: "editorial", n: "02", title: "편집 철학", sub: "무엇을 남길 것인가.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
-    { id: "ethics", n: "03", title: "창작 윤리", sub: "완벽함이 아니라 정직함.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
-    { id: "members", n: "04", title: "잔문 동인", sub: "서로의 가장 이른 독자이자, 가장 오래 남는 독자로.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
-    { id: "normal-usage", n: "05", title: "정상 용법 외", sub: "《언어 표본》 001 · 아홉 편의 소설에서 채집한 아홉 개의 문장.", type: "자체 기획", category: "project", author: "잔문", archivedOn: "2026-12-07" },
-    { id: "midok", n: "06", title: "미독(未讀)", sub: "잔문의 창립 산문.", type: "자체 기획", category: "project", author: "잔문", archivedOn: "2026-12-10" }
+    {
+      "id": "about",
+      "n": "01",
+      "title": "설립의 말",
+      "sub": "문학의 바깥을 읽는 이유",
+      "type": "창립 문서",
+      "category": "founding",
+      "author": "잔문",
+      "archivedOn": "2026-11-24",
+      "contentMode": "full"
+    },
+    {
+      "id": "editorial",
+      "n": "02",
+      "title": "편집 철학",
+      "sub": "무엇을 남길 것인가.",
+      "type": "창립 문서",
+      "category": "founding",
+      "author": "잔문",
+      "archivedOn": "2026-11-24",
+      "contentMode": "full"
+    },
+    {
+      "id": "ethics",
+      "n": "03",
+      "title": "창작 윤리",
+      "sub": "완벽함이 아니라 정직함.",
+      "type": "창립 문서",
+      "category": "founding",
+      "author": "잔문",
+      "archivedOn": "2026-11-24",
+      "contentMode": "full"
+    },
+    {
+      "id": "members",
+      "n": "04",
+      "title": "잔문 동인",
+      "sub": "서로의 가장 이른 독자이자, 가장 오래 남는 독자로.",
+      "type": "창립 문서",
+      "category": "founding",
+      "author": "잔문",
+      "archivedOn": "2026-11-24",
+      "contentMode": "full"
+    },
+    {
+      "id": "normal-usage",
+      "n": "05",
+      "title": "정상 용법 외",
+      "sub": "《언어 표본》 001 · 아홉 편의 소설에서 채집한 아홉 개의 문장.",
+      "type": "자체 기획",
+      "category": "project",
+      "author": "잔문",
+      "archivedOn": "2026-12-07",
+      "publishedOn": "2026-12-07",
+      "contentMode": "record"
+    },
+    {
+      "id": "midok",
+      "n": "06",
+      "title": "미독(未讀)",
+      "sub": "잔문의 창립 산문.",
+      "type": "자체 기획",
+      "category": "project",
+      "author": "잔문",
+      "archivedOn": "2026-12-10",
+      "publishedOn": "2026-12-10",
+      "contentMode": "record"
+    }
   ];
-  const pages = ["home", ...articles.map(article => article.id), "books", "submission", "archive", "saved", "news"];
+  const pages = ["home", ...articles.map(article => article.id), "books", "submission", "archive", "saved", "news", "season-001"];
 
   const archiveCategories = {"all":"전체","founding":"창립 문서","project":"자체 기획","journal":"문예지","author":"작가 기록","editing":"편집 기록","criticism":"문학 비평","publication":"출간 기록","community":"공동체 기록"};
   let archiveCategory = "all";
@@ -35,10 +108,13 @@
   function write(key, value) {
     try {
       localStorage.setItem("janmun:" + key, JSON.stringify(value));
+      return true;
     } catch {
-      // Reading tools still work for this session when storage is unavailable.
+      return false;
     }
   }
+
+  function storageFeedback(ok, message) { notify(ok ? message : "브라우저 저장이 불가능해 이번 화면에서만 변경됐어요. 화면을 떠나면 기록이 사라질 수 있습니다."); }
 
   const validIds = new Set(articles.map(article => article.id));
   function readIds(key) {
@@ -52,6 +128,7 @@
     last: read("last", null),
     theme: read("theme", "light") === "dark" ? "dark" : "light",
     size: Number(read("size", 18)),
+    spacing: read("spacing", "standard") === "wide" ? "wide" : "standard",
     focus: false,
     page: "home",
     route: null
@@ -85,18 +162,35 @@
 
   function applySize() {
     document.documentElement.style.setProperty("--reading", state.size + "px");
+    document.documentElement.dataset.readerSpacing = state.spacing;
+    $$("[data-reader-size]").forEach(el => el.textContent = state.size + "px");
+    $$("[data-size]").forEach(el => el.disabled = Number(el.dataset.size) < 0 ? state.size <= 15 : state.size >= 25);
+    $$("[data-reader-spacing]").forEach(el => {
+      el.setAttribute("aria-pressed", String(state.spacing === "wide"));
+      el.textContent = state.spacing === "wide" ? "줄 간격 넓게 · 해제" : "줄 간격 넓게";
+    });
     write("size", state.size);
+    write("spacing", state.spacing);
   }
 
-  function closeNav() {
-    nav.classList.remove("open");
-    mobile.setAttribute("aria-expanded", "false");
-    mobile.setAttribute("aria-label", "메뉴 열기");
+  const compactNav = window.matchMedia("(max-width: 1100px)");
+  function setNav(open, restoreFocus = false) {
+    const wasOpen = nav.classList.contains("open");
+    nav.classList.toggle("open", open);
+    mobile.setAttribute("aria-expanded", String(open));
+    mobile.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+    if (open) nav.querySelector("a")?.focus({preventScroll:true});
+    else if (wasOpen && restoreFocus && compactNav.matches) mobile.focus({preventScroll:true});
   }
+  function closeNav(restoreFocus = false) { setNav(false, restoreFocus); }
+  if (compactNav.addEventListener) compactNav.addEventListener("change", () => closeNav());
+  else if (compactNav.addListener) compactNav.addListener(() => closeNav());
+
 
   function setFocus(on, restoreFocus = true) {
     state.focus = on;
     document.body.classList.toggle("focus-mode", on);
+    $$("[data-focus]").forEach(button => button.setAttribute("aria-pressed", String(on)));
     if (on) {
       $("#focus-exit").focus({ preventScroll: true });
     } else if (restoreFocus && document.activeElement === $("#focus-exit")) {
@@ -131,7 +225,7 @@
     $$(".view").forEach(view => { view.hidden = view.id !== "page-" + id; });
     $$(".nav a, .mobile-dock a").forEach(link => {
       const target = link.dataset.routeLink;
-      const active = target === id && !(requested === "journal" && link.closest(".mobile-dock"));
+      const active = target === id;
       if (active || (requested === "journal" && target === "journal")) {
         link.setAttribute("aria-current", "page");
       } else {
@@ -152,14 +246,26 @@
     if (id === "news") renderNewsRoute(requested);
     if (changed) $("#main").focus({ preventScroll: true });
     if (fragment === "note" && validIds.has(id)) openNote(id);
-    window.scrollTo({ top: 0, behavior: "instant" });
+    else if (changed && fragment !== "main") window.scrollTo({ top: 0, behavior: "instant" });
     updateProgress();
   }
 
+  function readingFraction(rect, viewport, inset) {
+    if (!rect || rect.height <= 0) return 0;
+    return Math.max(0, Math.min(1, (viewport - inset - rect.top) / rect.height));
+  }
   function updateProgress() {
+    const prose = validIds.has(state.page) ? $("#page-" + state.page + " .prose") : null;
+    const dock = $(".mobile-dock");
+    const inset = dock && getComputedStyle(dock).display !== "none" ? dock.getBoundingClientRect().height : 0;
     const available = document.documentElement.scrollHeight - window.innerHeight;
-    const fraction = available > 0 ? Math.max(0, Math.min(1, window.scrollY / available)) : 0;
+    const fraction = prose ? readingFraction(prose.getBoundingClientRect(), window.innerHeight, inset)
+      : available > 0 ? Math.max(0, Math.min(1, window.scrollY / available)) : 0;
     $(".progress").style.width = fraction * 100 + "%";
+    if (prose) {
+      const meter = $("[data-reader-progress=" + state.page + "]");
+      if (meter) { const value = Math.round(fraction * 100); meter.value = value; meter.setAttribute("aria-valuetext", "본문 노출 범위 " + value + "%"); }
+    }
   }
 
   // 03. Reading time, bookmarks and completed articles
@@ -168,6 +274,7 @@
   }
 
   function timeFor(article) {
+    if (article.contentMode !== "full") return "발행 기록 · 전문은 공개 채널 안내";
     const length = articleBody(article).replace(/\s/g, "").length;
     return Math.max(1, Math.ceil(length / 350)) + "분 읽기 (예상)";
   }
@@ -207,19 +314,19 @@
     if (!validIds.has(id)) return;
     const removing = state.saved.includes(id);
     state.saved = removing ? state.saved.filter(item => item !== id) : [...state.saved, id];
-    write("saved", state.saved);
+    const persisted = write("saved", state.saved);
     renderLists();
-    notify(removing ? "읽기 목록에서 삭제했어요." : "읽기 목록에 저장했어요.");
+    storageFeedback(persisted, removing ? "읽기 목록에서 삭제했어요." : "읽기 목록에 저장했어요.");
   }
 
   function toggleRead(id) {
     if (!validIds.has(id)) return;
     const removing = state.finished.includes(id);
     state.finished = removing ? state.finished.filter(item => item !== id) : [...state.finished, id];
-    write("finished", state.finished);
+    const persisted = write("finished", state.finished);
     updateReading();
     renderLists();
-    notify(removing ? "읽음 표시를 취소했어요." : "읽은 글로 기록했어요.");
+    storageFeedback(persisted, removing ? "읽음 표시를 취소했어요." : "읽은 글로 기록했어요.");
   }
 
   // 04. Search and archive
@@ -335,6 +442,7 @@
 
   function openSearch() {
     if (dialog.open) return;
+    closeNav();
     dialog.showModal();
     $("#search-query").focus();
     search();
@@ -378,11 +486,7 @@
     applyTheme();
   });
 
-  mobile.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    mobile.setAttribute("aria-expanded", String(open));
-    mobile.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
-  });
+  mobile.addEventListener("click", () => setNav(!nav.classList.contains("open"), true));
 
   nav.addEventListener("click", event => {
     if (event.target.closest("a")) closeNav();
@@ -401,7 +505,7 @@
     archiveCategory = button.dataset.archiveCategory;
     $$(".nav a, .mobile-dock a").forEach(link => {
       const target = link.dataset.routeLink;
-      const active = (target === "archive" && !(archiveCategory === "journal" && link.closest(".mobile-dock"))) || (target === "journal" && archiveCategory === "journal");
+      const active = target === "archive" || (target === "journal" && archiveCategory === "journal");
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
@@ -428,18 +532,21 @@
     if (button.dataset.save) toggleSave(button.dataset.save);
     if (button.dataset.share) share(button.dataset.share);
     if (button.dataset.read) toggleRead(button.dataset.read);
-    if (button.hasAttribute("data-focus")) setFocus(true);
+    if (button.hasAttribute("data-focus")) setFocus(!state.focus);
+    if (button.hasAttribute("data-reader-spacing")) { state.spacing = state.spacing === "wide" ? "standard" : "wide"; applySize(); updateProgress(); }
+    if (button.hasAttribute("data-reader-reset")) { state.size = 18; state.spacing = "standard"; applySize(); updateProgress(); notify("읽기 설정을 기본값으로 돌렸어요."); }
     if (button.hasAttribute("data-print")) window.print();
     if (button.dataset.size) {
       state.size = Math.min(25, Math.max(15, state.size + Number(button.dataset.size)));
       applySize();
+      updateProgress();
       notify("읽기 글자 크기 " + state.size + "px");
     }
   });
 
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
-      closeNav();
+      if (nav.classList.contains("open")) { event.preventDefault(); closeNav(true); return; }
       if (state.focus && !dialog.open) setFocus(false);
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -459,7 +566,7 @@
 
   $("#draft-form").addEventListener("submit", event => {
     event.preventDefault();
-    downloadDraft(event.currentTarget);
+    if (state.page === "submission") downloadDraft(event.currentTarget);
   });
 
   window.addEventListener("hashchange", route);
@@ -542,9 +649,9 @@
       return;
     }
     quotes.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), article: id, text });
-    write("quotes", quotes);
+    const persisted = write("quotes", quotes);
     renderLibrary();
-    notify("나의 서재에 문장을 남겼어요.");
+    storageFeedback(persisted, "나의 서재에 문장을 남겼어요.");
   }
 
   function selectedQuote() {
@@ -581,8 +688,8 @@
   function openNote(id) {
     const editor = $("[data-note-editor=" + id + "]");
     const textarea = $("[data-note-text=" + id + "]");
+    if (editor.hidden) textarea.value = notes[id] || "";
     editor.hidden = false;
-    textarea.value = notes[id] || "";
     textarea.focus();
   }
 
@@ -590,10 +697,11 @@
     const value = $("[data-note-text=" + id + "]").value.trim();
     if (value) notes[id] = value;
     else delete notes[id];
-    write("notes", notes);
+    const persisted = write("notes", notes);
     $("[data-note-editor=" + id + "]").hidden = true;
+    $("[data-note-open=" + id + "]")?.focus();
     renderLibrary();
-    notify(value ? "독서 메모를 저장했어요." : "빈 메모는 저장하지 않았어요.");
+    storageFeedback(persisted, value ? "독서 메모를 저장했어요." : "빈 메모는 저장하지 않았어요.");
   }
 
   async function copyText(value) {
@@ -642,16 +750,16 @@
     if (data.libraryTab) libraryTab(data.libraryTab);
     if (data.collect) openQuote(data.collect);
     if (data.noteOpen) openNote(data.noteOpen);
-    if (data.noteClose) $("[data-note-editor=" + data.noteClose + "]").hidden = true;
+    if (data.noteClose) { $("[data-note-editor=" + data.noteClose + "]").hidden = true; $("[data-note-open=" + data.noteClose + "]")?.focus(); }
     if (data.noteSave) saveNote(data.noteSave);
     if (data.noteEdit) {
       location.href = routeHref(data.noteEdit) + "#note";
     }
     if (data.noteRemove) {
       delete notes[data.noteRemove];
-      write("notes", notes);
+      const persisted = write("notes", notes);
       renderLibrary();
-      notify("메모를 삭제했어요.");
+      storageFeedback(persisted, "메모를 삭제했어요.");
     }
     if (data.quoteCopy) {
       const quote = quotes.find(q => q.id === data.quoteCopy);
@@ -661,9 +769,9 @@
       const index = quotes.findIndex(q => q.id === data.quoteRemove);
       if (index !== -1) {
         quotes.splice(index, 1);
-        write("quotes", quotes);
+        const persisted = write("quotes", quotes);
         renderLibrary();
-        notify("문장을 삭제했어요.");
+        storageFeedback(persisted, "문장을 삭제했어요.");
       }
     }
   });
@@ -769,9 +877,13 @@
 
   // 09. Initialization
   applyTheme();
+  $$("[data-reader-panel]").forEach(el => el.hidden = false);
   applySize();
   initArchiveFilters();
   initNews();
   renderLists();
   route();
+  // Enable only after the submit listener and required UI have initialized.
+  $("#draft-fields").disabled = false;
+  $("#draft-unavailable").hidden = true;
 })();
