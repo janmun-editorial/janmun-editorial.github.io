@@ -776,40 +776,4 @@
   renderLists();
   route();
 
-  // Language specimen exhibition: progressive enhancement, original text remains intact.
-  function initSpecimenExhibition() {
-    const page = document.querySelector("#page-normal-usage");
-    if (!page || page.querySelector(".jm-exhibition")) return;
-    const prose = page.querySelector(".jm-text");
-    const cards = Array.from(prose.querySelectorAll(".jm-pair"));
-    if (!cards.length) return;
-    const bar = element("div","jm-exhibition");
-    const toggle = element("button","outline","한 문장씩 보기");
-    const prev = element("button","outline","← 이전");
-    const next = element("button","outline","다음 →");
-    const status = element("span","jm-exhibition-status","");
-    const nav = element("div","jm-exhibition-nav");
-    [toggle,prev,next].forEach(b=>b.type="button");
-    status.setAttribute("aria-live","polite");
-    nav.append(prev,status,next);
-    bar.append(toggle,nav);
-    prose.before(bar);
-    let single = false, index = 0;
-    function render() {
-      cards.forEach((card,i)=>{card.classList.toggle("jm-excluded",single && i!==index);});
-      toggle.setAttribute("aria-pressed",String(single));
-      toggle.textContent=single?"전체 표본 보기":"한 문장씩 보기";
-      nav.hidden=!single;
-      prev.disabled=index===0;
-      next.disabled=index===cards.length-1;
-      status.textContent=String(index+1).padStart(2,"0")+" / "+String(cards.length).padStart(2,"0");
-    }
-    toggle.addEventListener("click",()=>{single=!single;render();});
-    prev.addEventListener("click",()=>{if(index>0){index--;render();}});
-    next.addEventListener("click",()=>{if(index<cards.length-1){index++;render();}});
-    render();
-  }
-  const specimenObserver = new MutationObserver(initSpecimenExhibition);
-  specimenObserver.observe(document.querySelector("#main"),{childList:true,subtree:true});
-  initSpecimenExhibition();
 })();
