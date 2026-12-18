@@ -1710,3 +1710,16 @@ a.social-link, .footer a.social-link {
 
 /* 2026-12-08 · public activity and season archive */
 .janmun-recent,.janmun-status{padding:24px 0;border-bottom:1px solid var(--line);min-width:0}.janmun-recent-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}.janmun-content-plate{background:var(--brand-oxblood);color:var(--brand-ivory);padding:clamp(20px,4vw,40px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:190px;text-decoration:none;box-sizing:border-box}.janmun-content-plate:hover{color:var(--brand-ivory);opacity:.95}.janmun-content-plate strong{font:500 clamp(30px,4vw,48px)/1.4 var(--serif);letter-spacing:-.04em}.janmun-content-plate span{font:400 13px/1.8 var(--sans);word-break:keep-all}.janmun-recent-copy h3,.janmun-season h3{font:500 clamp(23px,3vw,30px)/1.5 var(--serif);margin:8px 0}.janmun-recent-copy p,.janmun-season p{line-height:1.8;word-break:keep-all}.janmun-recent-copy .actions{display:flex;flex-wrap:wrap;gap:8px}.janmun-season{padding:20px 0 0}.janmun-season dl,.janmun-status dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:12px 0 0;gap:0 16px}.janmun-season dt,.janmun-season dd,.janmun-status dt,.janmun-status dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.janmun-season dd,.janmun-status dd{color:var(--muted)}@media(max-width:700px){.janmun-recent-grid{grid-template-columns:1fr}.janmun-content-plate{min-height:170px}.janmun-recent-copy .actions a{max-width:100%;white-space:normal}.janmun-status dl,.janmun-season dl{gap:0 12px}}
+
+.jm-text{word-break:keep-all;overflow-wrap:anywhere;line-height:2}
+.jm-text .jm-pair,.jm-text .jm-leaf{border-top:1px solid var(--line);padding:2em 0;break-inside:avoid}
+.jm-text .jm-pair h2,.jm-text .jm-leaf h2{font:600 1.07em/1.7 var(--serif);color:var(--accent);margin:0 0 1.4em}
+.jm-pair small,.jm-pair span,.jm-credit{display:block;font:400 .8rem/1.85 var(--sans);color:var(--muted);letter-spacing:.04em}
+.jm-pair small{margin:0 0 .8em}
+.jm-text .jm-pair p{margin:.3em 0 1.3em}
+.jm-pair>div:last-child{border-left:2px solid var(--accent);padding-left:1.15em;color:var(--accent)}
+.jm-credit{border-top:1px solid var(--line);padding:1.6em 0;margin:3em 0 1em;overflow-wrap:anywhere}
+.jm-text .jm-leaf p{margin:.6em 0}
+.jm-text .jm-outro{background:var(--accent);color:var(--paper);padding:1.8em;text-align:center}
+#main .editorial-spread>.jm-text>p.jm-talk:has(+p.jm-talk){margin-bottom:.25em}
+.jm-text i{font-style:normal;color:var(--accent);border-left:1px solid;padding-left:.8em;display:block}

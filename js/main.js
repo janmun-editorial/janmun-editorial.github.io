@@ -14,7 +14,8 @@
     { id: "ethics", n: "03", title: "창작 윤리", sub: "완벽함이 아니라 정직함.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
     { id: "members", n: "04", title: "잔문 동인", sub: "서로의 가장 이른 독자이자, 가장 오래 남는 독자로.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
     { id: "normal-usage", n: "05", title: "정상 용법 외", sub: "《언어 표본》 001 · 아홉 편의 소설에서 채집한 아홉 개의 문장.", type: "자체 기획", category: "project", author: "잔문", archivedOn: "2026-12-07" },
-    { id: "midok", n: "06", title: "미독(未讀)", sub: "잔문의 창립 산문.", type: "자체 기획", category: "project", author: "잔문", archivedOn: "2026-12-10" }
+    { id: "midok", n: "06", title: "미독(未讀)", sub: "잔문의 창립 산문.", type: "자체 기획", category: "project", author: "잔문", archivedOn: "2026-12-10" },
+    { id: "namui-jip", n: "07", title: "남의 집", sub: "진철은 밤 열한 시에 전기밥솥을 들고 왔다.", type: "자체 기획", category: "project", author: "조청현", archivedOn: "2026-12-14" }
   ];
   const pages = ["home", ...articles.map(article => article.id), "books", "submission", "archive", "saved", "news"];
 
