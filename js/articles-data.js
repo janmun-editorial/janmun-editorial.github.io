@@ -111,5 +111,25 @@ window.JANMUN_ARTICLES = [
         "https://www.threads.com/share/EMZVImQvY"
       ]
     ]
+  },
+  {
+    "id": "naega-badeun-jeok-eomneun-bangsigeuro",
+    "n": "08",
+    "title": "내가 받은 적 없는 방식으로",
+    "sub": "“내가 말하려던 건 그게 아니라.”",
+    "type": "자체 기획",
+    "category": "project",
+    "author": "조청현",
+    "archivedOn": "2026-12-21",
+    "label": "산문",
+    "cardSub": "“내가 말하려던 건 그게 아니라.”",
+    "seoDescription": "조청현의 문학적 산문 〈내가 받은 적 없는 방식으로〉. 잔문 시즌 001 《인간은 그럼에도》 두 번째 작품.",
+    "noticeId": "naega-badeun-jeok-eomneun-bangsigeuro-published",
+    "noticeDate": "2026-12-21",
+    "noticeBody": [
+      "잔문 시즌 001 《인간은 그럼에도》의 두 번째 작품, 조청현의 문학적 산문 〈내가 받은 적 없는 방식으로〉을 2026년 12월 21일 홈페이지에 공개했습니다.",
+      "작품 전문은 아래 링크에서 읽을 수 있습니다. 공식 SNS 게시물은 실제 게시 후 별도로 연결합니다."
+    ],
+    "social": []
   }
 ];
