@@ -8,15 +8,7 @@
   document.querySelectorAll("a[data-route-link]").forEach(link => { if (location.protocol === "file:") link.href = routeHref(link.dataset.routeLink); });
 
   // 01. Article catalogue and local preferences
-  const articles = [
-    { id: "about", n: "01", title: "설립의 말", sub: "문학의 바깥을 읽는 이유", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
-    { id: "editorial", n: "02", title: "편집 철학", sub: "무엇을 남길 것인가.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
-    { id: "ethics", n: "03", title: "창작 윤리", sub: "완벽함이 아니라 정직함.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
-    { id: "members", n: "04", title: "잔문 동인", sub: "서로의 가장 이른 독자이자, 가장 오래 남는 독자로.", type: "창립 문서", category: "founding", author: "잔문", archivedOn: "2026-11-24" },
-    { id: "normal-usage", n: "05", title: "정상 용법 외", sub: "《언어 표본》 001 · 아홉 편의 소설에서 채집한 아홉 개의 문장.", type: "자체 기획", category: "project", author: "잔문", archivedOn: "2026-12-07" },
-    { id: "midok", n: "06", title: "미독(未讀)", sub: "잔문의 창립 산문.", type: "자체 기획", category: "project", author: "잔문", archivedOn: "2026-12-10" },
-    { id: "namui-jip", n: "07", title: "남의 집", sub: "진철은 밤 열한 시에 전기밥솥을 들고 왔다.", type: "자체 기획", category: "project", author: "조청현", archivedOn: "2026-12-14" }
-  ];
+  const articles = Array.isArray(window.JANMUN_ARTICLES) ? window.JANMUN_ARTICLES : [];
   const pages = ["home", ...articles.map(article => article.id), "books", "submission", "archive", "saved", "news"];
 
   const archiveCategories = {"all":"전체","founding":"창립 문서","project":"자체 기획","journal":"문예지","author":"작가 기록","editing":"편집 기록","criticism":"문학 비평","publication":"출간 기록","community":"공동체 기록"};
@@ -165,7 +157,11 @@
 
   // 03. Reading time, bookmarks and completed articles
   function articleBody(article) {
-    return $("#page-" + article.id + " .prose")?.textContent || "";
+    const source = $("#page-" + article.id + " .prose");
+    if (!source) return "";
+    const copy = source.cloneNode(true);
+    copy.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,blockquote,br,div,section,dt,dd").forEach(node => node.tagName === "BR" ? node.after(document.createTextNode(" ")) : node.append(document.createTextNode(" ")));
+    return copy.textContent.replace(/\s+/g, " ").trim();
   }
 
   function timeFor(article) {

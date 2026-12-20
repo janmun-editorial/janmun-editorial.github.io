@@ -135,3 +135,9 @@ window.JANMUN_NEWS = [
     ]
   }
 ];
+
+/* Published notices derived only from explicitly approved catalogue entries. */
+for (const article of (window.JANMUN_ARTICLES || []).filter(a => a.noticeId && a.noticeDate && a.noticeBody).sort((a,b) => b.archivedOn.localeCompare(a.archivedOn))) {
+  if (window.JANMUN_NEWS.some(n => n.id === article.noticeId)) continue;
+  window.JANMUN_NEWS.push({id:article.noticeId, category:"content", title:"〈"+article.title+"〉 공개", status:"공개 완료", date:article.noticeDate, updated:null, pinned:false, body:article.noticeBody, links:[{label:"작품 전문",href:"#"+article.id},...(article.social || []).map(([label,href])=>({label,href}))]});
+}
