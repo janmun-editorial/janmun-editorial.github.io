@@ -128,8 +128,11 @@ window.JANMUN_ARTICLES = [
     "noticeDate": "2026-12-21",
     "noticeBody": [
       "잔문 시즌 001 《인간은 그럼에도》의 두 번째 작품, 조청현의 문학적 산문 〈내가 받은 적 없는 방식으로〉를 2026년 12월 21일 홈페이지에 재수록했습니다. 2026년 8월 13일 브런치스토리 발표작으로 일부 문장이 조정되었습니다.",
-      "작품 전문은 아래 링크에서 읽을 수 있습니다. 공식 SNS 게시물은 실제 게시 후 별도로 연결합니다."
+      "작품 전문 및 공식 SNS 게시물을 확인하실 수 있습니다."
     ],
-    "social": []
+    "social": [
+      ["Instagram", "https://www.instagram.com/share/EIUD9A7eb"],
+      ["Threads", "https://www.threads.com/share/GNKTZzQPX"]
+    ]
   }
 ];
